@@ -4,3 +4,4 @@ build/
 coverage/
 .env
 .DS_Store
+technical_document.md

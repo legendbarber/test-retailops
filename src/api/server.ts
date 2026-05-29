@@ -8,6 +8,7 @@ import { createEvidenceDownloadLink, reviewEvidence, submitEvidence, validateEvi
 import { generateOperationalNotifications } from "../services/notification-service.js";
 import { addTaskComment, deleteTaskComment, listTaskComments } from "../services/comment-service.js";
 import { changeUserRole } from "../services/user-service.js";
+import { generateTaskInterventionPlan } from "../services/intervention-service.js";
 import type { EvidenceStatus, TaskStatus } from "../domain/types.js";
 
 const app = express();
@@ -91,6 +92,10 @@ app.patch("/tasks/:taskId/assignee", (req, res) => {
 
 app.get("/tasks/:taskId/comments", (req, res) => {
   res.json(listTaskComments(actorFromRequest(req), req.params.taskId, queryBoolean(req.query.includeDeleted) ?? false));
+});
+
+app.get("/tasks/:taskId/intervention-plan", (req, res) => {
+  res.json(generateTaskInterventionPlan(actorFromRequest(req), req.params.taskId));
 });
 
 app.post("/tasks/:taskId/comments", (req, res) => {

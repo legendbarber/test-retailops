@@ -25,6 +25,12 @@ export type NotificationType =
   | "REVIEW_WAITING"
   | "HIGH_RISK_TASK";
 
+export type InterventionAction =
+  | "ESCALATE_TO_REGION_MANAGER"
+  | "REQUEST_EVIDENCE_RESUBMISSION"
+  | "REASSIGN_TO_AVAILABLE_STAFF"
+  | "CONTACT_STORE_MANAGER";
+
 export type AuditAction =
   | "TASK_STATUS_CHANGED"
   | "TASK_ASSIGNEE_CHANGED"
@@ -128,6 +134,22 @@ export interface Notification {
   createdAt: Date;
   readAt?: Date;
   dedupeKey: string;
+}
+
+export interface RecommendedInterventionAction {
+  type: InterventionAction;
+  reason: string;
+  recommendedAssigneeId?: string;
+  dueBy: Date;
+}
+
+export interface TaskInterventionPlan {
+  taskId: string;
+  generatedAt: Date;
+  riskReasons: string[];
+  recommendedActions: RecommendedInterventionAction[];
+  confidence: number;
+  reviewNotes: string[];
 }
 
 export interface AuditLog {

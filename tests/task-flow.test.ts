@@ -4,6 +4,7 @@ import { createCampaign } from "../src/services/campaign-service.js";
 import { addTaskComment, deleteTaskComment } from "../src/services/comment-service.js";
 import { createEvidenceDownloadLink, reviewEvidence, submitEvidence, validateEvidenceDownloadToken } from "../src/services/evidence-service.js";
 import { generateOperationalNotifications } from "../src/services/notification-service.js";
+import { generateTaskInterventionPlan } from "../src/services/intervention-service.js";
 import { assignTask, listTasksForUser, transitionTask, updateTaskDueAt } from "../src/services/task-service.js";
 import { changeUserRole } from "../src/services/user-service.js";
 
@@ -127,5 +128,29 @@ describe("retail task flow", () => {
     generateOperationalNotifications(new Date("2026-05-20T13:00:00.000Z"));
 
     expect(notifications.some((notification) => notification.type === "REVIEW_WAITING" && notification.recipientId === regionManager.id)).toBe(true);
+  });
+
+  it("generates advisory intervention plans for high-risk tasks without mutating task state", () => {
+    const hq = users.find((user) => user.id === "u_hq")!;
+
+    const { createdTasks } = createCampaign(hq, {
+      title: "재고부족 긴급 대응",
+      description: "안전 동선 확인 및 긴급 증빙이 필요합니다.",
+      targetStoreIds: ["s_002"],
+      defaultDueAt: "2026-05-20T01:00:00.000Z",
+      basePriority: "CRITICAL",
+      evidenceRequired: true,
+    });
+
+    const task = createdTasks[0]!;
+    const before = { status: task.status, assigneeId: task.assigneeId, evidenceStatus: task.evidenceStatus };
+    const plan = generateTaskInterventionPlan(hq, task.id, new Date("2026-05-20T06:00:00.000Z"));
+
+    expect(plan.riskReasons).toEqual(expect.arrayContaining(["the task is overdue"]));
+    expect(plan.recommendedActions.map((action) => action.type)).toEqual(
+      expect.arrayContaining(["ESCALATE_TO_REGION_MANAGER", "CONTACT_STORE_MANAGER"]),
+    );
+    expect(plan.confidence).toBeGreaterThan(0.5);
+    expect({ status: task.status, assigneeId: task.assigneeId, evidenceStatus: task.evidenceStatus }).toEqual(before);
   });
 });

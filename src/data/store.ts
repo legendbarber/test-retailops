@@ -23,6 +23,8 @@ export const users: User[] = [
   { id: "u_region_east", name: "East Region Manager", role: "REGION_MANAGER", regionId: "r_east", storeIds: [] },
   { id: "u_store_1_mgr", name: "Store 1 Manager", role: "STORE_MANAGER", regionId: "r_east", storeIds: ["s_001"] },
   { id: "u_store_1_staff", name: "Store 1 Staff", role: "STORE_STAFF", regionId: "r_east", storeIds: ["s_001"] },
+  { id: "u_store_2_mgr", name: "Store 2 Manager", role: "STORE_MANAGER", regionId: "r_east", storeIds: ["s_002"] },
+  { id: "u_store_2_staff", name: "Store 2 Staff", role: "STORE_STAFF", regionId: "r_east", storeIds: ["s_002"] },
 ];
 
 export const stores: Store[] = [
